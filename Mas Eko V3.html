@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stok Warung</title>
+<style>
+*{box-sizing:border-box;font-family:Georgia,'Times New Roman',serif}
+body{margin:0;color:#f5ead2;padding:18px;min-height:100vh;background:radial-gradient(circle at top,#3a2c12 0,#14100a 38%,#070605 100%)}
+h2{margin:8px 0 16px;font-size:30px;letter-spacing:2px;color:#e8c877;text-transform:uppercase}
+button{border:0;border-radius:14px;padding:12px;font-weight:bold;cursor:pointer;font-family:Arial,sans-serif;letter-spacing:1px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.menu button{color:#1a1206;min-height:96px;font-size:15px;border-radius:20px;background:linear-gradient(145deg,#f6dd9a,#c9973f 55%,#8a5f1d);box-shadow:0 12px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.menu button:nth-child(even){background:linear-gradient(145deg,#2b2418,#171208);color:#e8c877;border:1px solid #8a6a2f}
+.menu button:active{transform:scale(.97)}
+.kembali{background:transparent;color:#e8c877;border:1px solid #8a6a2f;margin-bottom:12px}
+#gantiShift{width:100%;margin-bottom:13px;color:#fff;background:linear-gradient(145deg,#b91c1c,#7f1d1d);border:1px solid #e8c877;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.kat{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
+.kat button{background:rgba(255,255,255,.05);color:#d8c69a;border:1px solid rgba(201,151,63,.35);min-height:56px;font-size:13px}
+.kat button.aktif{background:linear-gradient(145deg,#f6dd9a,#c9973f);color:#1a1206;border-color:#f6dd9a}
+.pilihShift{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+.pilihShift button{background:rgba(255,255,255,.05);color:#d8c69a;border:1px solid rgba(201,151,63,.35)}
+.pilihShift button.aktif{background:linear-gradient(145deg,#f6dd9a,#c9973f);color:#1a1206}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(201,151,63,.38);border-radius:20px;padding:15px;margin-bottom:12px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(201,151,63,.35);background:rgba(0,0,0,.5);color:#fff8e6;margin:5px 0;font-family:Arial,sans-serif}
+input:focus{outline:1px solid #e8c877}
+.baris{display:grid;gap:6px;text-align:center;font-size:11px;color:#cbb27a;font-family:Arial,sans-serif;letter-spacing:.5px;margin-top:8px}
+.b4{grid-template-columns:repeat(4,1fr)}.b3{grid-template-columns:repeat(3,1fr)}.b2{grid-template-columns:repeat(2,1fr)}
+.baris input{text-align:center;font-size:16px;font-weight:bold;padding:9px 1px}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:2px}
+.pm button{padding:8px 0;font-size:18px;border-radius:10px;background:rgba(255,255,255,.07);color:#e8c877;border:1px solid rgba(201,151,63,.4)}
+.pm button:active{background:linear-gradient(145deg,#f6dd9a,#c9973f);color:#1a1206}
+.akhir{font-size:20px;font-weight:bold;color:#e8c877;padding-top:9px;font-family:Arial,sans-serif}
+.otomatis{font-size:16px;font-weight:bold;color:#e8c877;padding:14px 1px;font-family:Arial,sans-serif;border:1px dashed rgba(201,151,63,.5);border-radius:12px;margin:5px 0;background:rgba(201,151,63,.08)}
+.besar{font-size:34px;font-weight:bold;color:#e8c877;font-family:Arial,sans-serif}
+.minus{color:#fb7185}
+.nama{font-weight:bold;font-size:19px;color:#fff3d6}
+.satuan,.kecil{color:#cbb27a;font-size:13px;font-family:Arial,sans-serif}
+.hapus{background:none;color:#d98a8a;padding:4px;font-size:12px}
+.tambah{width:100%;background:linear-gradient(145deg,#f6dd9a,#c9973f);color:#1a1206;margin-top:6px}
+.rangkuman{font-family:Arial,sans-serif;font-size:15px;line-height:1.7;white-space:pre-wrap}
+.laporan{font-family:Arial,sans-serif;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.sembunyi{display:none}
+#statusCloud{font-family:Arial,sans-serif;font-size:12px;color:#cbb27a;margin-bottom:12px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div id="statusCloud">Menghubungkan ke Firebase...</div>
+<div id="halamanUtama">
+<h2>Menu Utama</h2>
+<div class="menu">
+<button onclick="bukaHalaman('gudang')">GUDANG</button>
+<button onclick="bukaHalaman('sbpos')">SB POS</button>
+<button onclick="bukaHalaman('laporan')">LAPORAN</button>
+<button onclick="bukaHalaman('selisih')">LAPORAN SELISIH</button>
+<button onclick="bukaHalaman('pemakaian')">LAPORAN PEMAKAIAN</button>
+<button onclick="bukaHalaman('sementara')">PENGGUNAAN SEMENTARA</button>
+<button onclick="bukaHalaman('ayam')">LAPORAN AYAM DATANG</button>
+</div>
+</div>
+<div id="halamanIsi" class="sembunyi">
+<button class="kembali" onclick="kembali()">KEMBALI</button>
+<h2 id="judul"></h2>
+<button id="gantiShift" class="sembunyi" onclick="gantiShift()">GANTI SHIFT</button>
+<div class="kat" id="kat"></div>
+<input id="cari" placeholder="Cari..." oninput="render()">
+<div id="list"></div>
+<div id="rangkuman"></div>
+<div class="card" id="formTambah"><b>Tambah</b>
+<input id="namaBaru" placeholder="Nama barang / keterangan">
+<input id="satuanBaru" placeholder="Satuan">
+<input id="stokBaru" type="number" placeholder="Jumlah / stok awal" value="0">
+<button class="tambah" onclick="tambah()">TAMBAH</button>
+</div>
+</div>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyCkZjW8fYj_zUybFufBf5ElspCyHEB5BlA",
+ authDomain:"mas-eko-v3-e3348.firebaseapp.com",
+ projectId:"mas-eko-v3-e3348",
+ storageBucket:"mas-eko-v3-e3348.firebasestorage.app",
+ messagingSenderId:"579190936792",
+ appId:"1:579190936792:web:454c3c9a03cf904f4d33ad"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+db.settings({experimentalForceLongPolling:true});
+const docCloud=db.collection('stok').doc('data');
+let timerCloud=null,terakhirKirim='',sudahNyambung=false;
+function statusCloud(t){document.getElementById('statusCloud').textContent=t}
+setTimeout(()=>{if(!sudahNyambung)statusCloud('Belum nyambung ke Firebase, cek internet atau config-nya')},15000);
+function kirimCloud(){
+ clearTimeout(timerCloud);
+ timerCloud=setTimeout(()=>{
+  let isi=JSON.stringify(data);
+  if(isi===terakhirKirim)return;
+  terakhirKirim=isi;
+  docCloud.set({items:isi,diubah:Date.now()})
+   .then(()=>{sudahNyambung=true;statusCloud('Tersimpan ke Firebase')})
+   .catch(e=>statusCloud('Gagal simpan ke Firebase: '+e.message));
+ },600);
+}
+const JUDUL={gudang:'Gudang',sbpos:'SB POS',laporan:'Laporan',selisih:'Laporan Selisih',pemakaian:'Laporan Pemakaian',sementara:'Penggunaan Sementara',ayam:'Laporan Ayam Datang'};
+const KATEGORI=[['bahanbaku','Stok Bahan Baku'],['ungkepan','Ungkepan Bebek'],['sayur','Sayur'],['bahandapur','Bahan Dapur'],['perlengkapan','Perlengkapan'],['lainnya','Lainnya']];
+const KAT_GANTI=['ungkepan','sayur','bahandapur','perlengkapan'];
+const SB_POS=['Ayam Hemat','Ayam Jumbo','Bebek','Iga','Nila','Sate Usus','Sate Ati Ampela','Sate Kulit','Lele','Kepala Bebek','Patin Slice','Sate Telur Puyuh','Sate Hati','Kerupuk Bawang','Nutrisari','Cleo','Kerupuk Palangkaraya','Kerupuk','Kepala Patin'];
+const SEMENTARA=[['Gula','Kg'],['Beras','Kg'],['Teh','Bks'],['Kangkung','Ikat kecil'],['Cabai','Gram'],['Premix','Bks'],['Bawang Putih','Gram']];
+const ETALASE_AUTO=['Ayam Hemat','Ayam Jumbo','Bebek'];
+const NAMA_SB={'Iga Sapi':'Iga','Sate Ati/Ampela':'Sate Ati Ampela'};
+const WAJIB_ATAS=['Minyak','Gula','Beras','Kangkung','Cabai'];
+const AYAM=[['Hemat','pack',10],['Jumbo','pack',4],['Bebek','pack',4],['Iga','Bks',0],['Kepala bebek','Potong',0],['Premix','Bks',0]];
+let halaman='utama',kategori='bahanbaku',shiftLaporan=1;
+function B(nama,satuan,full){return{nama,satuan,jenis:'bahanbaku',etalase:0,showcase:0,freezer:0,belum:0,full:!!full,stok:0,masuk:0,keluar:0,shift1:0,shift2:0,shift3:0,sas:0,sak:0,dimasak:0,prepare:0}}
+function I(jenis,nama,satuan){return{nama,satuan,jenis,stok:0,masuk:0,keluar:0,shift1:0,shift2:0,shift3:0,etalase:0,showcase:0,freezer:0,belum:0,sas:0,sak:0,dimasak:0,prepare:0}}
+let data=JSON.parse(localStorage.getItem('stokMenuV6')||'null')||[
+ B('Ayam Hemat','Potong',1),B('Ayam Jumbo','Potong',1),B('Bebek','Potong',1),B('Kepala Bebek','Potong',1),
+ B('Lele','Potong'),B('Nila','Potong'),B('Iga Sapi','Bks'),B('Patin Slice','Potong'),B('Kepala Patin','Potong'),
+ B('Sate Usus','Tusuk'),B('Sate Kulit','Tusuk'),B('Sate Ati/Ampela','Tusuk'),B('Sate Telur Puyuh','Tusuk'),
+ I('sayur','Kangkung','Ikat kecil'),I('sayur','Cabai','Gram'),I('sayur','Bawang Putih','Gram'),I('sayur','Bawang Merah','Gram'),I('sayur','Tomat','Gram'),
+ I('ungkepan','Serai','Batang'),I('ungkepan','Jeruk Nipis','Biji'),I('ungkepan','Daun Jeruk','Bks'),I('ungkepan','Daun Salam','Bks'),
+ I('bahandapur','Minyak','Liter'),I('bahandapur','Gula','Kg'),I('bahandapur','Beras','Kg'),I('bahandapur','Teh','Bks'),I('bahandapur','Garam','Bks'),I('bahandapur','Micin','Bks'),I('bahandapur','Ketumbar','Bks'),I('bahandapur','Kunyit','Bks'),I('bahandapur','Minyak Samin','Bks'),I('bahandapur','Kecap Nasional','Jerigen'),I('bahandapur','Kecap Bango','Pouch'),I('bahandapur','LPG 5.5 KG','Tabung'),I('bahandapur','LPG 12 KG','Tabung'),I('bahandapur','Bumbu Racik','Sachet'),I('bahandapur','Premix','Bks'),I('bahandapur','Es Batu','Sak'),I('bahandapur','Air Galon','Galon'),
+ I('perlengkapan','Plastik Kecil','Bks'),I('perlengkapan','Plastik Tanggung','Bks'),I('perlengkapan','Plastik Ungu Besar','Bks'),I('perlengkapan','Plastik Sambal','Bks'),I('perlengkapan','Plastik Es','Bks'),I('perlengkapan','Plastik Sampah','Lembar'),I('perlengkapan','Isi Staples','Kotak Kecil'),I('perlengkapan','Tisu','Pack'),I('perlengkapan','Sunlight','Pouch'),I('perlengkapan','Sedotan','Pack'),I('perlengkapan','Kertas Nasi Kotak','Bks'),I('perlengkapan','Kertas Nasi Bulat','Bks'),I('perlengkapan','Kertas Printer','Roll'),I('perlengkapan','Tusuk Gigi','Bks'),I('perlengkapan','Spon Cuci Piring','Bks'),I('perlengkapan','Karet','Bks'),I('perlengkapan','Mika Sambal','Pack'),I('perlengkapan','Handglove','Box'),
+ I('lainnya','Kerupuk Palangkaraya','Bks'),I('lainnya','Cleo','Botol'),I('lainnya','Nutrisari','Bks')
+];
+function rapikan(){
+ SB_POS.forEach(nama=>{if(!data.some(d=>d.jenis==='sbpos'&&d.nama===nama))data.push(I('sbpos',nama,'Pcs'))});
+ data=data.filter(d=>d.jenis!=='sementara'||SEMENTARA.some(([n])=>n===d.nama));
+ SEMENTARA.forEach(([nama,satuan])=>{if(!data.some(d=>d.jenis==='sementara'&&d.nama===nama))data.push(I('sementara',nama,satuan))});
+ data=data.filter(d=>d.jenis!=='ayam'||AYAM.some(([n])=>n===d.nama));
+ AYAM.forEach(([nama,satuan])=>{if(!data.some(d=>d.jenis==='ayam'&&d.nama===nama))data.push(I('ayam',nama,satuan))});
+}
+rapikan();
+localStorage.setItem('stokMenuV6',JSON.stringify(data));
+docCloud.onSnapshot(snap=>{
+ sudahNyambung=true;
+ if(snap.exists&&snap.data().items){
+  let isi=snap.data().items;
+  if(isi!==JSON.stringify(data)){
+   data=JSON.parse(isi);rapikan();
+   localStorage.setItem('stokMenuV6',JSON.stringify(data));
+   terakhirKirim=JSON.stringify(data);
+   render();
+  }
+  statusCloud('Terhubung ke Firebase');
+ }else{
+  statusCloud('Firebase kosong, mengunggah data HP ini...');
+  terakhirKirim='';
+  kirimCloud();
+ }
+},e=>statusCloud('Firebase error: '+e.message));
+function sasDariSB(nama){let d=data.find(x=>x.jenis==='sbpos'&&x.nama===(NAMA_SB[nama]||nama));return d?(d.sas||0):0}
+function etalaseDari(d){return ETALASE_AUTO.includes(d.nama)?sasDariSB(d.nama):(d.etalase||0)}
+function showcaseDari(d){return ETALASE_AUTO.includes(d.nama)?(d.showcase||0):sasDariSB(d.nama)}
+const akhir=d=>d.stok+d.masuk-d.keluar-(d.shift1||0)-(d.shift2||0)-(d.shift3||0);
+const freezerDari=d=>(d.freezer||0);
+const totalBahan=d=>etalaseDari(d)+showcaseDari(d)+(d.full?(d.freezer||0)+d.belum:0);
+const selisihSB=d=>(d.sak||0)-(d.sas||0);
+const terpakai=d=>(d.dimasak||0)-(d.prepare||0);
+function terpakaiSementara(nama){let d=data.find(x=>x.jenis==='sementara'&&x.nama===nama);return d?terpakai(d):0}
+function simpan(){localStorage.setItem('stokMenuV6',JSON.stringify(data));kirimCloud();render()}
+function tanggalHariIni(){let t=new Date();return String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0')+'/'+t.getFullYear()}
+function teksLaporan(){
+ let s='(Update stok)\n'+tanggalHariIni()+'\nShift '+shiftLaporan+'\n\nSTOK BAHAN BAKU\n';
+ data.filter(d=>d.jenis==='bahanbaku').forEach(d=>{
+  let total=etalaseDari(d)+showcaseDari(d)+(d.full?freezerDari(d)+(d.belum||0):0);
+  s+=d.nama+'\n- Etalase : '+etalaseDari(d)+' '+d.satuan+'\n- Showcase : '+showcaseDari(d)+' '+d.satuan+'\n';
+  if(d.full)s+='- Freezer : '+freezerDari(d)+' '+d.satuan+'\n- Belum Ungkep : '+(d.belum||0)+' '+d.satuan+'\n';
+  s+='- Total :  '+total+' '+d.satuan+'\n\n';
+ });
+ [['sayur','SAYUR'],['ungkepan','UNGKEPAN BEBEK'],['bahandapur','BAHAN DAPUR'],['perlengkapan','PERLENGKAPAN']].forEach(([jenis,judul])=>{
+  s+=judul+'\n';
+  data.filter(d=>d.jenis===jenis).forEach(d=>{s+='- '+d.nama+' : '+akhir(d)+' '+d.satuan+'\n'});
+  s+='\n';
+ });
+ s+='LAINNYA\n';
+ data.filter(d=>d.jenis==='lainnya').forEach(d=>{s+='- '+d.nama+' : '+sasDariSB(d.nama)+' '+d.satuan+'\n'});
+ return s.trim();
+}
+function teksSelisih(){
+ let beda=data.filter(d=>d.jenis==='sbpos'&&selisihSB(d)!==0);
+ let isi=beda.length
+  ?beda.map(d=>{let s=selisihSB(d);return '- '+d.nama+' : '+(s>0?'+'+s:s)}).join('\n')
+  :'Tidak Ada Selisih';
+ return '*LAPORAN SELISIH STOK*\nTanggal : '+tanggalHariIni()+'\nShift : '+shiftLaporan+'\n_______________________\n'+isi+'\n\nTag\n1. @\n2. @\n3. @\n4. @\n5. @';
+}
+function teksPemakaian(){
+ let pakai=d=>SEMENTARA.some(([n])=>n===d.nama)?terpakaiSementara(d.nama):(d['shift'+shiftLaporan]||0);
+ let items=data.filter(d=>KAT_GANTI.includes(d.jenis));
+ let urut=[...WAJIB_ATAS.map(n=>items.find(d=>d.nama===n)).filter(Boolean),
+           ...items.filter(d=>!WAJIB_ATAS.includes(d.nama))];
+ let baris=urut.filter(d=>WAJIB_ATAS.includes(d.nama)||pakai(d)!==0)
+               .map(d=>d.nama+' : '+pakai(d)+' '+d.satuan);
+ return '*penggunaan barang*\n'+tanggalHariIni()+'\n\nShift '+shiftLaporan+'\n\n'+baris.join('\n');
+}
+function teksAyam(){
+ let baris=AYAM.map(([nama,satuan,isi])=>{
+  let d=data.find(x=>x.jenis==='ayam'&&x.nama===nama);
+  let n=d?(d.stok||0):0;
+  if(n===0)return null;
+  return isi?'* '+nama+' : '+n+' pack/'+(n*isi)+' potong'
+            :'* '+nama+' : '+n+' '+satuan;
+ }).filter(Boolean);
+ return '== *BARANG DATANG* ==\n_______________________\n\n'+baris.join('\n')+'\n\n'+tanggalHariIni()+'\n\n@\n@';
+}
+function salinTeks(t,pesan){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert(pesan));else prompt('Salin ini:',t)}
+function teksRangkumanSAS(){
+ let baris=data.filter(d=>d.jenis==='sbpos');
+ let total=baris.reduce((a,d)=>a+(d.sas||0),0);
+ return 'RANGKUMAN SAS\n'+baris.map((d,i)=>(i+1)+'. '+d.nama+' : '+(d.sas||0)).join('\n')+'\nTotal SAS : '+total;
+}
+function salinRangkuman(){salinTeks(teksRangkumanSAS(),'Rangkuman SAS disalin')}
+function salinLaporan(){salinTeks(teksLaporan(),'Laporan disalin')}
+function salinSelisih(){salinTeks(teksSelisih(),'Laporan selisih disalin')}
+function salinPemakaian(){salinTeks(teksPemakaian(),'Laporan pemakaian disalin')}
+function salinAyam(){salinTeks(teksAyam(),'Laporan ayam datang disalin')}
+function pilihShift(n){shiftLaporan=n;render()}
+function gantiShift(){
+ if(halaman==='sementara'){
+  if(!confirm('Ganti shift? Prepare jadi Dimasak, Prepare reset 0.'))return;
+  data.forEach(d=>{if(d.jenis==='sementara'){d.dimasak=d.prepare||0;d.prepare=0}});
+  simpan();alert('Shift diganti');return;
+ }
+ if(halaman==='sbpos'){
+  if(!confirm('Ganti shift SB POS? SAS dan SAK semua direset jadi 0.'))return;
+  data.forEach(d=>{if(d.jenis==='sbpos'){d.sas=0;d.sak=0}});
+  simpan();alert('Shift SB POS diganti');return;
+ }
+ if(!confirm('Ganti shift? Bahan Baku: Belum Ungkep pindah ke Freezer, Stok Keluar hilang. Ungkepan/Sayur/Bahan Dapur/Perlengkapan: stok akhir jadi stok awal, sisanya reset 0.'))return;
+ data.forEach(d=>{
+  if(d.jenis==='bahanbaku'&&d.full){d.freezer=freezerDari(d)+(d.belum||0);d.belum=0;d.keluar=0;return}
+  if(!KAT_GANTI.includes(d.jenis))return;
+  d.stok=Math.max(0,akhir(d));d.masuk=0;d.keluar=0;d.shift1=0;d.shift2=0;d.shift3=0;
+ });
+ simpan();alert('Shift diganti');
+}
+function bukaHalaman(x){halaman=x;halamanUtama.classList.add('sembunyi');halamanIsi.classList.remove('sembunyi');judul.textContent=JUDUL[x];document.getElementById('gantiShift').classList.toggle('sembunyi',!['gudang','sbpos','sementara'].includes(x));cari.value='';render()}
+function kembali(){halaman='utama';halamanIsi.classList.add('sembunyi');halamanUtama.classList.remove('sembunyi')}
+function bukaKat(k){kategori=k;render()}
+function ubah(i,f,v){data[i][f]=parseFloat(v)||0;simpan()}
+function ubahKeluar(i,v){let n=parseFloat(v)||0;data[i].freezer=(data[i].freezer||0)-(n-(data[i].keluar||0));data[i].keluar=n;simpan()}
+function kolomKeluar(i,v){return '<div>Stok Keluar<input type="number" value="'+(v||0)+'" onchange="ubahKeluar('+i+',this.value)"></div>'}  
+function geser(i,f,n){data[i][f]=Math.max(0,(data[i][f]||0)+n);simpan()}
+function hapus(i){if(confirm('Hapus '+data[i].nama+'?')){data.splice(i,1);simpan()}}
+function jenisAktif(){return halaman==='gudang'?kategori:halaman}
+function tambah(){let n=namaBaru.value.trim();if(!n)return alert('Isi nama dulu');let d=I(jenisAktif(),n,satuanBaru.value.trim()||'pcs');d.stok=parseFloat(stokBaru.value)||0;d.tanggal=new Date().toLocaleDateString('id-ID');data.push(d);namaBaru.value='';simpan()}
+function kolom(i,label,f,v){return '<div>'+label+'<input type="number" value="'+(v||0)+'" onchange="ubah('+i+',\''+f+'\',this.value)"></div>'}
+function kolomAuto(label,v){return '<div>'+label+'<div class="otomatis">'+v+'</div></div>'}
+function kolomPM(i,label,f,v){return '<div>'+label+'<input type="number" value="'+(v||0)+'" onchange="ubah('+i+',\''+f+'\',this.value)"><div class="pm"><button onclick="geser('+i+',\''+f+'\',-1)">-</button><button onclick="geser('+i+',\''+f+'\',1)">+</button></div></div>'}
+function render(){
+ if(halaman==='utama')return;
+ kat.innerHTML=halaman==='gudang'?KATEGORI.map(function(x){return '<button class="'+(x[0]===kategori?'aktif':'')+'" onclick="bukaKat(\''+x[0]+'\')">'+x[1].toUpperCase()+'</button>'}).join(''):'';
+ let halamanTeks=['laporan','selisih','pemakaian'].includes(halaman);
+ cari.classList.toggle('sembunyi',halamanTeks||halaman==='ayam');
+ formTambah.classList.toggle('sembunyi',(halaman==='gudang'&&kategori==='lainnya')||halamanTeks||halaman==='ayam');
+ if(halamanTeks){
+  let teks=halaman==='laporan'?teksLaporan():halaman==='selisih'?teksSelisih():teksPemakaian();
+  let salin=halaman==='laporan'?'salinLaporan()':halaman==='selisih'?'salinSelisih()':'salinPemakaian()';
+  list.innerHTML='<div class="pilihShift">'+[1,2,3].map(function(n){return '<button class="'+(n===shiftLaporan?'aktif':'')+'" onclick="pilihShift('+n+')">SHIFT '+n+'</button>'}).join('')+'</div><div class="card"><div class="laporan">'+teks+'</div><button class="tambah" onclick="'+salin+'">SALIN</button></div>';
+  rangkuman.innerHTML='';return;
+ }
+ let q=cari.value.toLowerCase(),html='';
+ let urutan=halaman==='ayam'
+  ?AYAM.map(function(x){return data.findIndex(function(d){return d.jenis==='ayam'&&d.nama===x[0]})}).filter(function(i){return i>=0})
+  :data.map(function(d,i){return i});
+ urutan.forEach(function(i){
+  let d=data[i];
+  if(d.jenis!==jenisAktif()||!d.nama.toLowerCase().includes(q))return;
+  if(d.jenis==='lainnya'){
+   html+='<div class="card"><div class="nama">'+d.nama+' <span class="satuan">'+d.satuan+'</span></div><div class="kecil">Otomatis dari SAS SB POS</div><div class="besar">'+sasDariSB(d.nama)+'</div></div>';
+   return;
+  }
+  let isi;
+  if(d.jenis==='ayam'){
+   let info=AYAM.find(function(x){return x[0]===d.nama});
+   isi=info&&info[2]
+    ?'<div class="baris b2">'+kolomPM(i,'Pack','stok',d.stok)+'<div>Potong<div class="akhir">'+((d.stok||0)*info[2])+'</div></div></div>'
+    :'<div class="baris b2">'+kolomPM(i,d.satuan,'stok',d.stok)+'<div></div></div>';
+  }
+  else if(d.jenis==='sementara'){let t=terpakai(d);isi='<div class="baris b3">'+kolomPM(i,'Dimasak','dimasak',d.dimasak)+kolomPM(i,'Prepare','prepare',d.prepare)+'<div>Terpakai<div class="akhir '+(t<0?'minus':'')+'">'+t+'</div></div></div>'}
+  else if(d.jenis==='sbpos'){let s=selisihSB(d);isi='<div class="baris b3">'+kolomPM(i,'SAS','sas',d.sas)+kolomPM(i,'SAK','sak',d.sak)+'<div>Selisih<div class="akhir '+(s<0?'minus':'')+'">'+(s>0?'+'+s:s)+'</div></div></div>'}
+  else if(d.jenis==='bahanbaku'){
+   let auto=ETALASE_AUTO.includes(d.nama);
+   let etalase=auto?kolomAuto('Etalase (SAS)',etalaseDari(d)):kolom(i,'Etalase','etalase',d.etalase);
+   let showcase=auto?kolom(i,'Showcase','showcase',d.showcase):kolomAuto('Showcase (SAS)',showcaseDari(d));
+   isi=d.full
+   ?'<div class="baris b4">'+etalase+showcase+kolom(i,'Freezer','freezer',d.freezer)+kolom(i,'Belum Ungkep','belum',d.belum)+'</div><div class="baris b2">'+kolomKeluar(i,d.keluar)+'<div>Total<div class="akhir">'+totalBahan(d)+'</div></div></div>' 
+    :'<div class="baris b3">'+etalase+showcase+'<div>Total<div class="akhir">'+totalBahan(d)+'</div></div></div>';
+  }
+  else isi='<div class="baris b4">'+kolom(i,'Awal','stok',d.stok)+kolom(i,'Masuk','masuk',d.masuk)+kolom(i,'Keluar','keluar',d.keluar)+'<div>Akhir<div class="akhir">'+akhir(d)+'</div></div></div><div class="baris b3">'+kolom(i,'Shift 1','shift1',d.shift1)+kolom(i,'Shift 2','shift2',d.shift2)+kolom(i,'Shift 3','shift3',d.shift3)+'</div>';
+  let tombolHapus=d.jenis==='ayam'?'':'<button class="hapus" onclick="hapus('+i+')">hapus</button>';
+  html+='<div class="card"><div class="nama">'+d.nama+' <span class="satuan">'+d.satuan+'</span>'+tombolHapus+'</div>'+(d.tanggal?'<div class="kecil">'+d.tanggal+'</div>':'')+isi+'</div>';
+ });
+ list.innerHTML=html||'<div class="card">Belum ada data</div>';
+ rangkuman.innerHTML=halaman==='sbpos'
+  ?'<div class="card"><div class="nama">Rangkuman SAS</div><div class="rangkuman">'+teksRangkumanSAS().replace('RANGKUMAN SAS\n','')+'</div><button class="tambah" onclick="salinRangkuman()">SALIN RANGKUMAN SAS</button></div>'
+  :halaman==='ayam'
+  ?'<div class="card"><div class="laporan">'+teksAyam()+'</div><button class="tambah" onclick="salinAyam()">SALIN</button></div>'
+  :'';
+}
+</script>
+</body>
+</html>
